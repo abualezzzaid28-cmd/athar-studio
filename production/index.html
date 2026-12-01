@@ -94,11 +94,14 @@ seasons.forEach((s,si)=>{const unit=document.createElement("div");unit.className
 if(activeEpisode())renderEpisode();else clearEpisode()}
 function renderProductionPicker(){
 const select=$("production-episode-select"),info=$("production-episode-info"),state=$("production-picker-state"),open=$("open-production-episode");
+const previousSelection=select.value;
 select.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="اختر الحلقة…";select.append(placeholder);
 const p=activeProject();if(!p){select.disabled=true;open.disabled=true;info.textContent="اختر مشروعاً أولاً.";state.textContent="لا يوجد مشروع";return}
 select.disabled=false;let count=0;
 (p.seasons||[]).forEach(season=>(season.episodes||[]).forEach(e=>{count++;const option=document.createElement("option");option.value=e.id;option.textContent=season.name+" — "+e.title+" ("+(statusNames[e.status]||"فكرة")+")";select.append(option)}));
-if(activeEpisodeId&&[...select.options].some(o=>o.value===activeEpisodeId))select.value=activeEpisodeId;
+const availableIds=[...select.options].map(o=>o.value);
+const wanted=activeEpisodeId&&availableIds.includes(activeEpisodeId)?activeEpisodeId:previousSelection;
+select.value=availableIds.includes(wanted)?wanted:"";
 const chosen=(p.seasons||[]).flatMap(x=>x.episodes||[]).find(e=>e.id===select.value);
 open.disabled=!chosen;
 if(!chosen){info.textContent=count?"اختر الحلقة لعرض حالتها وعدد مشاهدها.":"لا توجد حلقات في هذا المشروع بعد.";state.textContent="لم يتم الاختيار";return}

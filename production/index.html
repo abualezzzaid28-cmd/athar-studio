@@ -120,14 +120,14 @@ else toast("تم تحديد الحلقة وفتح ملفها.");
 function clearEpisode(){$("episode-empty").classList.remove("hidden");$("episode-editor").classList.add("hidden");$("episode-heading").textContent="ملف الحلقة";$("episode-status").textContent="لا توجد حلقة محددة"}
 function renderEpisode(){const e=activeEpisode();if(!e){clearEpisode();return}$("episode-empty").classList.add("hidden");$("episode-editor").classList.remove("hidden");$("episode-heading").textContent=e.title;$("episode-name").value=e.title;$("episode-state").value=e.status||"idea";$("episode-summary").value=e.summary||"";$("episode-script").value=e.script||"";$("episode-status").textContent=statusNames[e.status]||"فكرة";renderCharacters(e);renderProductionWorkbench(e);renderScenes(e)}
 function downloadProductionText(filename,content){
-const blob=new Blob(["\\uFEFF",content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+const blob=new Blob(["\uFEFF",content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function sceneProductionText(e,s,index){
-const characters=(e.characters||[]).map(ch=>"• "+(ch.name||"شخصية غير مسماة")+(ch.description?" — "+ch.description:"")+(ch.approved?" [مرجع معتمد]":"")).join("\\n")||"لم تُضف شخصيات مرجعية لهذه الحلقة.";
-return "استوديو أثر — ملف تجهيز مشهد\\n"+"الحلقة: "+e.title+"\\n"+"المشهد: "+(s.title||"المشهد "+digits(index+1))+"\\n\\n"+"سيناريو المشهد والحوار\\n"+(s.script||s.description||"غير مدخل")+
-"\\n\\nوصف المشهد الكامل للتوليد\\n"+(s.generationDescription||"غير مدخل")+
-"\\n\\nالشخصيات المرجعية\\n"+characters+
-"\\n\\nملاحظة: هذا ملف تجهيز نصي. الصور المرجعية للشخصيات تبقى محفوظة داخل ملف الحلقة في استوديو أثر.";
+const characters=(e.characters||[]).map(ch=>"• "+(ch.name||"شخصية غير مسماة")+(ch.description?" — "+ch.description:"")+(ch.approved?" [مرجع معتمد]":"")).join("\n")||"لم تُضف شخصيات مرجعية لهذه الحلقة.";
+return "استوديو أثر — ملف تجهيز مشهد\n"+"الحلقة: "+e.title+"\n"+"المشهد: "+(s.title||"المشهد "+digits(index+1))+"\n\n"+"سيناريو المشهد والحوار\n"+(s.script||s.description||"غير مدخل")+
+"\n\nوصف المشهد الكامل للتوليد\n"+(s.generationDescription||"غير مدخل")+
+"\n\nالشخصيات المرجعية\n"+characters+
+"\n\nملاحظة: هذا ملف تجهيز نصي. الصور المرجعية للشخصيات تبقى محفوظة داخل ملف الحلقة في استوديو أثر.";
 }
 function renderProductionWorkbench(e){
 const total=(e.scenes||[]).length;const ready=(e.scenes||[]).filter(s=>s.script?.trim()&&s.generationDescription?.trim()).length;
@@ -135,9 +135,9 @@ $("production-ready-count").textContent=digits(ready)+" / "+digits(total)+" جا
 $("production-ready-count").className="pill "+(total>0&&ready===total?"production-ready":"production-pending");
 $("export-episode-production").disabled=!total;
 $("export-episode-production").onclick=()=>{const scenes=e.scenes||[];if(!scenes.length){toast("أضف مشهداً أولاً.");return}
-const characters=(e.characters||[]).map(ch=>"• "+(ch.name||"شخصية غير مسماة")+(ch.description?" — "+ch.description:"")+(ch.approved?" [مرجع معتمد]":"")).join("\\n")||"لا توجد شخصيات مرجعية.";
-let content="استوديو أثر — ملف تجهيز الحلقة\\nالحلقة: "+e.title+"\\n\\nملخص الحلقة\\n"+(e.summary||"غير مدخل")+"\\n\\nالشخصيات المرجعية\\n"+characters+"\\n\\n";
-scenes.forEach((scene,i)=>{content+="\\n================================\\n"+sceneProductionText(e,scene,i)+"\\n"});
+const characters=(e.characters||[]).map(ch=>"• "+(ch.name||"شخصية غير مسماة")+(ch.description?" — "+ch.description:"")+(ch.approved?" [مرجع معتمد]":"")).join("\n")||"لا توجد شخصيات مرجعية.";
+let content="استوديو أثر — ملف تجهيز الحلقة\nالحلقة: "+e.title+"\n\nملخص الحلقة\n"+(e.summary||"غير مدخل")+"\n\nالشخصيات المرجعية\n"+characters+"\n\n";
+scenes.forEach((scene,i)=>{content+="\n================================\n"+sceneProductionText(e,scene,i)+"\n"});
 downloadProductionText((e.title||"episode").replace(/[\\\\/:*?"<>|]/g,"-")+"-production.txt",content);toast("تم تنزيل ملف تجهيز الحلقة.");};
 }
 function renderCharacters(e){
